@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Login</title>
+   <style>
+    body {
+      font-family: Arial;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .box {
+      background: white;
+      width: 350px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 10px;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #welcomeBox {
+      background: #d1ffd1;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+    }
+  </style>
+<body>
+
+<h3>Registration</h3>
+Name: <input id="name"><br>
+Email: <input id="email"><br>
+Password: <input id="pass"><br>
+<button onclick="registerUser()">Register</button>
+<p id="regMsg"></p>
+
+
+<h3>Login</h3>
+Email: <input id="logEmail"><br><br>
+Password: <input id="logPass"><br><br>
+<button onclick="loginUser()">Login</button>
+<p id="logMsg"></p>
+
+
+<h3 id="welcome" style="display:none;"></h3>
+<p id="lastLogin"></p>
+
+<button onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</button>
+
+
+
+<script>
+function registerUser(){
+  let name = document.getElementById("name").value;
+  let email = document.getElementById("email").value;
+  let pass = document.getElementById("pass").value;
+
+  localStorage.setItem("name", name);
+  localStorage.setItem("email", email);
+  localStorage.setItem("password", pass);
+
+  document.getElementById("regMsg").innerText = "Registration Successful!";
+}
+
+function loginUser(){
+  let email = document.getElementById("logEmail").value;
+  let pass = document.getElementById("logPass").value;
+
+  let savedEmail = localStorage.getItem("email");
+  let savedPass = localStorage.getItem("password");
+  let savedName = localStorage.getItem("name");
+
+  if(email === savedEmail && pass === savedPass){
+
+    sessionStorage.setItem("loggedUser", email);
+
+    document.getElementById("logMsg").innerText = "Login successful!";
+    document.getElementById("welcome").innerText = "Welcome, " + savedName;
+    document.getElementById("welcome").style.display = "block";
+    document.getElementById("logoutBtn").style.display = "block";
+
+    let time = new Date().toUTCString();
+    document.cookie = `lastLogin=${time}; max-age=300`;
+
+    showCookie();
+
+  } else {
+    document.getElementById("logMsg").innerText = "Invalid credentials";
+  }
+}
+
+function showCookie(){
+  let cookies = document.cookie.split("; ");
+
+  for(let c of cookies){
+    if(c.startsWith("lastLogin=")){
+      let value = c.split("=")[1];
+      document.getElementById("lastLogin").innerText =
+      "Last Login Time: " + value;
+    }
+  }
+}
+
+function logoutUser(){
+  sessionStorage.clear();
+  document.getElementById("welcome").style.display = "none";
+  document.getElementById("logoutBtn").style.display = "none";
+  document.getElementById("logMsg").innerText = "Logged out!";
+}
+
+</script>
+
+</body>
+</html>
